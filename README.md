@@ -1,28 +1,20 @@
-# Self-Improving AI Code Agent
+# Self-Improving AI Code Agent (ArXivEvolution)
 
-![Python](https://img.shields.io/badge/language-Python-blue)
+A small proof-of-concept agent that asks a language model to generate a Python
+script, runs it, feeds the output or error back to the model for refinement,
+and can pull recent arXiv papers into the prompt as inspiration.
 
-
-This project, based on [SelfImprovingAgent](https://github.com/NullLabTests/SelfImprovingAgent) contains a Python-based self-improving agent that uses AI to generate, evaluate, and iteratively refine code. The agent leverages the OpenAI API to produce new code and the arXiv API to incorporate inspiration from the latest research on self-improving AI. If implemented in a loop ( PLEASE USE CONTAINERIZED ENVs AND USE CAUTION ) this should allow an AI to continue to improve with the latest research pulled from arXiv. 
-
-I have tested it with 10-100 iterations and it costs about 1 USD at current rates for 10 iterations ( depends on scope of your prompt ) but you can easily use local models and the OpenAI libs support grok ( as you will see in this working code in this repo. ) So far I was able to build out some prototypes which I plan to share here.
-
-## Features
-
-- **AI-Driven Code Generation:** Uses a language model to generate Python code based on a prompt.
-- **Iterative Refinement:** Evaluates the generated code by executing it and uses any errors or outputs as feedback for further improvements.
-- **Research Integration:** Fetches the latest research papers on self-improving AI from arXiv to guide the code generation process.
-- **Automation:** The entire process is automated in an iterative loop, allowing the agent to improve its output over multiple iterations.
+**This is an experimental script, not a sandbox.** It writes and executes
+`generated_script.py` with your user permissions. Run it in a disposable
+container or VM, keep the working directory isolated, and inspect the code it
+generates.
 
 ## Requirements
 
-- **Python 3.7+**
-- **Python Libraries:**
-  - `openai` (for interacting with the OpenAI API)
-  - `arxiv` (for fetching research papers)
-  - Standard libraries: `os`, `re`, `subprocess`
-
-You can install the required external libraries using pip:
+- Python 3.9+
+- An xAI API key (the script uses the OpenAI-compatible xAI endpoint with
+  `grok-2-latest` by default)
+- Dependencies:
 
 ```bash
 pip install openai arxiv
@@ -30,40 +22,41 @@ pip install openai arxiv
 
 ## Setup
 
-### Clone the Repository:
-
 ```bash
-git clone <repository-url>
-cd <repository-directory>
+git clone https://github.com/NullLabTests/ArXivEvolution.git
+cd ArXivEvolution
+export XAI_API_KEY="your-key-here"
 ```
 
-### Set the Environment Variable:
+To use another OpenAI-compatible provider or model, edit the `OpenAI(...)`
+client configuration and `model` argument in `ArxEvo.py`.
 
-Make sure to set your API key for OpenAI, Grok, etc. For example:
-
-```bash
-export XAI_API_KEY="your_openai_api_key_here"
-```
-
-## Running the Agent
-
-The main script is contained in `ArxEvo.py`. You can run it using:
+## Run
 
 ```bash
 python3 ArxEvo.py
 ```
 
-Watch the agent iterate over its generated code and eventually print the final version to the console.
+The script fetches recent papers matching `"self-improving AI"`, generates an
+initial script, then runs a short refinement loop. The final generated code is
+printed to the console. Iteration count and model are set in
+`SelfImprovingAgent.__init__`.
 
-## Demo Videos
+## Safety and limitations
 
-Check out these demo videos to see the project in action:
+- Generated code is executed locally with `subprocess.run(["python3", ...])`.
+  Use an isolated environment and review the output before running it
+  anywhere else.
+- Output quality depends entirely on the model; runs can fail, loop, or
+  produce irrelevant code.
+- API calls cost money. The README's original note of roughly 1 USD per
+  10 iterations was anecdotal and will vary by model and prompt.
 
-- [Demo Video 1](https://i.imgur.com/gYkEQUK.mp4)
-- [Demo Video 2](https://i.imgur.com/oX8QDlI.mp4)
+## Files
 
+- `ArxEvo.py` — agent loop, arXiv fetching, code generation and refinement
+- `README.md` — this file
 
-## Contributing
+## License
 
-Feel free to open issues or submit pull requests if you have suggestions or improvements.
-
+MIT — see [LICENSE](LICENSE).
